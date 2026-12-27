@@ -102,6 +102,12 @@ echo '{"tool_input":{"command":"git push origin main"}}' | sh .claude/hooks/guar
 echo '{"tool_input":{"command":"git push -u origin feat/main-menu"}}' | sh .claude/hooks/guard-git.sh; echo "exit $?"
 ```
 
+**V3b. Claude's guard allows pushing a branch and opening its pull request in one go** (expect exit code 0; an older copy of the guard gives 2, so replace it with `templates/guard-git.sh`):
+
+```bash
+echo '{"tool_input":{"command":"git push -u origin feat/x && gh pr create --base main --fill"}}' | sh .claude/hooks/guard-git.sh; echo "exit $?"
+```
+
 **V4. The pre-push hook blocks main** (expect exit code 1):
 
 ```bash
