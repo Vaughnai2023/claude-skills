@@ -20,3 +20,22 @@ jobs:
       - name: gitleaks
         run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.18.4 detect --source=/repo --redact -v
 
+
+  guard:
+    name: Test the git safety check
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Default tools
+        run: python3 plugins/github-ready/tests/test_guard.py plugins/github-ready/templates/guard-git.sh .claude/hooks/guard-git.sh
+      - name: Other versions of awk
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq gawk mawk busybox
+          for a in gawk mawk "busybox awk"; do
+            mkdir -p /tmp/bin && printf '#!/bin/sh\nexec %s "$@"\n' "$a" > /tmp/bin/awk && chmod +x /tmp/bin/awk
+            echo "== $a"; PATH="/tmp/bin:$PATH" python3 plugins/github-ready/tests/test_guard.py plugins/github-ready/templates/guard-git.sh
+          done
