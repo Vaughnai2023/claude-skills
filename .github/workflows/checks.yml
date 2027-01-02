@@ -28,7 +28,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Default tools
         run: python3 plugins/github-ready/tests/test_guard.py plugins/github-ready/templates/guard-git.sh .claude/hooks/guard-git.sh
       - name: Other versions of awk
